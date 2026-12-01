@@ -1,5 +1,6 @@
 import { Link, NavLink } from "react-router-dom";
-import { FaShoppingCart, FaHeart, FaUser } from "react-icons/fa";
+import { FaShoppingCart, FaHeart } from "react-icons/fa";
+import { Show, UserButton } from "@clerk/react";
 
 const links = [
   { name: "Home", path: "/" },
@@ -31,7 +32,21 @@ const Navbar = () => {
         <div className="flex items-center gap-4 text-lg">
           <Link to="/wishlist" className="hover:text-gold"><FaHeart /></Link>
           <Link to="/cart" className="hover:text-gold"><FaShoppingCart /></Link>
-          <Link to="/sign-in" className="hover:text-gold"><FaUser /></Link>
+
+          {/* Signed in: profile button with sign out */}
+          <Show when="signed-in">
+            <UserButton />
+          </Show>
+
+          {/* Signed out: sign in link */}
+          <Show when="signed-out">
+            <Link
+              to="/sign-in"
+              className="rounded bg-gold px-4 py-1 text-sm font-semibold text-primary-dark"
+            >
+              Sign In
+            </Link>
+          </Show>
         </div>
       </div>
     </header>

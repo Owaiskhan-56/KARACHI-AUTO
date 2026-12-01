@@ -1,38 +1,42 @@
-
 import { Webhook } from "svix";
+import User from "../models/User.js";
 
-const clerkWebhooks = async (req, res) => {
+export const clerkWebhook = async (req, res) => {
+  // 1. Verify the request really came from Clerk
+  const wh = new Webhook(process.env.CLERK_WEBHOOK_SECRET);
+  let event;
+
   try {
-    const webhook = new Webhook(
-      process.env.CLERK_WEBHOOK_SECRET
-    );
-
-    const headers = {
+    event = wh.verify(req.body.toString(), {
       "svix-id": req.headers["svix-id"],
       "svix-timestamp": req.headers["svix-timestamp"],
       "svix-signature": req.headers["svix-signature"],
-    };
-
-    const event = webhook.verify(
-      req.body.toString("utf8"),
-      headers
-    );
-
-    console.log("Webhook event:", event.type);
-
-    res.status(200).json({
-      success: true,
-      message: "Webhook received"
     });
-
   } catch (error) {
-    console.error("Webhook error:", error.message);
-
-    res.status(400).json({
-      success: false,
-      message: error.message
-    });
+    return res.status(400).json({ success: false, message: "Invalid signature" });
   }
-};
 
-export default clerkWebhooks;
+  const { type, data } = event;
+
+  // 2. Save or update user
+  if (type === "user.created" || type === "user.updated") {
+    await User.findOneAndUpdate(
+      { clerkId: data.id },
+      {
+        clerkId: data.id,
+        name: `${data.first_name || ""} ${data.last_name || ""}`.trim(),
+        email: data.email_addresses?.[0]?.email_address,
+        image: data.image_url,
+        role: data.public_metadata?.role === "admin" ? "admin" : "user",
+      },
+      { upsert: true, new: true }
+    );
+  }
+
+  // 3. Delete user
+  if (type === "user.deleted") {
+    await User.findOneAndDelete({ clerkId: data.id });
+  }
+
+  res.status(200).json({ success: true });
+};

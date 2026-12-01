@@ -1,14 +1,9 @@
-
-import "dotenv/config";
+import dotenv from "dotenv/config";
 import express from "express";
 import cors from "cors";
-import { clerkMiddleware } from "@clerk/express";
-
+import { clerkMiddleware } from "@clerk/express"; //taking from package
 import connectDB from "./config/db.js";
-import {
-  notFound,
-  errorHandler
-} from "./middleware/errorMiddleware.js";
+import { notFound, errorHandler } from "./middleware/errorMiddleware.js";
 
 import webhookRoutes from "./routes/webhookRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
@@ -17,58 +12,44 @@ import productRoutes from "./routes/productRoutes.js";
 import cartRoutes from "./routes/cartRoutes.js";
 import wishlistRoutes from "./routes/wishlistRoutes.js";
 import reviewRoutes from "./routes/reviewRoutes.js";
+import orderRoutes from "./routes/orderRoutes.js";
+import adminRoutes from "./routes/adminRoutes.js";
 
-const app = express();
-const PORT = process.env.PORT || 5000;
-
-// Connect MongoDB
+// Load .env values and connect to the database
 connectDB();
 
-// CORS middleware
-app.use(
-  cors({
-    origin: [
-      process.env.CLIENT_URL,
-      process.env.ADMIN_URL
-    ].filter(Boolean),
-    credentials: true
-  })
-);
+const app = express();
 
-// Clerk webhook (RAW body required)
-app.use(
-  "/api/webhooks",
-  express.raw({ type: "application/json" }),
-  webhookRoutes
-);
+// Middlewares
+app.use(cors({ origin: [process.env.CLIENT_URL, process.env.ADMIN_URL] }));
 
-// JSON middleware
-app.use(express.json());
+// Webhook needs the RAW body, so it comes BEFORE express.json()
+app.use("/api/webhooks", express.raw({ type: "application/json" }), webhookRoutes);
 
-// Clerk middleware
-app.use(clerkMiddleware());
+app.use(express.json()); // lets us read JSON from req.body
+
+app.use(clerkMiddleware());  // reads the Clerk token on every request
 
 // Test route
 app.get("/", (req, res) => {
-  res.json({
-    success: true,
-    message: "Sindhi Dress Store API is running"
-  });
+  res.json({ success: true, message: "Sindhi Dress Store API is running" });
 });
 
-// API routes
 app.use("/api/users", userRoutes);
 app.use("/api/categories", categoryRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/cart", cartRoutes);
 app.use("/api/wishlist", wishlistRoutes);
 app.use("/api/reviews", reviewRoutes);
+app.use("/api/orders", orderRoutes);
+app.use("/api/admin", adminRoutes);
+// Routes will be added here
 
-// Error handling
+// Error middlewares must always be LAST
 app.use(notFound);
 app.use(errorHandler);
 
-// Start server
+const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
 });

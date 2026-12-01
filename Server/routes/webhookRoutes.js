@@ -1,9 +1,8 @@
-
 import express from "express";
-import clerkWebhooks from "../controllers/webhookController.js";
+import { clerkWebhook } from "../controllers/webhookController.js";
 
-const webhookRouter = express.Router();
+const router = express.Router();
 
-webhookRouter.post("/", clerkWebhooks);
+router.post("/clerk", clerkWebhook);
 
-export default webhookRouter;
+export default router;

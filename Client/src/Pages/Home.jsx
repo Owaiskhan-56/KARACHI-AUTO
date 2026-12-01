@@ -1,28 +1,22 @@
-import { useEffect, useState } from "react";
-import api from "../services/api";
+import { Link } from "react-router-dom";
 
 const Home = () => {
-  const [status, setStatus] = useState("Checking server...");
-
-  useEffect(() => {
-    api
-      .get("/health")
-      .then((res) => setStatus(`Server is ${res.data.status}`))
-      .catch(() => setStatus("Server is not reachable"));
-  }, []);
-
   return (
-    <div className="text-center">
-      <h1 className="text-4xl font-bold text-primary">
-        Welcome to Sindhi Dress Store
+    <section className="rounded-2xl bg-slate-900 px-8 py-16 text-center md:py-24">
+      <h1 className="text-4xl font-bold tracking-tight text-white md:text-5xl">
+        Your next car or bike, ready to ride.
       </h1>
-      <p className="mt-3 text-gray-600">
-        Ajrak, Sindhi Topi, embroidered dresses and more.
+      <p className="mx-auto mt-4 max-w-xl text-slate-300">
+        Suzuki Alto, Toyota Corolla, Honda Civic, Honda CG 125, Yamaha YBR and
+        more.
       </p>
-      <p className="mt-6 inline-block rounded bg-gold/20 px-4 py-2 text-sm">
-        {status}
-      </p>
-    </div>
+      <Link
+        to="/products"
+        className="mt-8 inline-block rounded-lg bg-red-600 px-6 py-3 font-semibold text-white transition-colors hover:bg-red-500"
+      >
+        Browse products
+      </Link>
+    </section>
   );
 };
 

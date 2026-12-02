@@ -8,7 +8,7 @@ cloudinary.config({
 });
 
 // Upload one image buffer to Cloudinary
-export const uploadImage = (buffer, folder = "sindhi-dress-store") => {
+export const uploadImage = (buffer, folder = "kuchbhi") => {
   return new Promise((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream({ folder }, (error, result) => {
       if (error) reject(error);
